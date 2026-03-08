@@ -75,11 +75,7 @@ export default function DataTable() {
 
   useEffect(() => {
     fetchEmployees();
-    handleSearchChange({
-      target: {
-        value: searchQuery
-      }
-    } as React.ChangeEvent<HTMLInputElement>);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   
   const handleSearchChange = async (event: React.ChangeEvent<HTMLInputElement>) => {

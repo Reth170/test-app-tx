@@ -4,61 +4,53 @@ import TextField from '@mui/material/TextField';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
-import { useState, useEffect } from 'react';
-import { HttpManager} from "../api";
+import { HttpManager } from './utils/APIClient';
 
+interface EmployeeParams {
+  id: string;
+  name: string;
+  mail: string;
+  code: string;
+  duty: string;
+}
 
-
-export default function FormDialog() {
+export default function StaffInfoDialog() {
   const [open, setOpen] = React.useState(false);
-  const [employeeId, setEmployeeId] = useState('');
-  const [name, setName] = useState('');
-  const [mail, setMail] = useState('');
-  const [code, setCode] = useState('');
-  const [duty, setDuty] = useState('');
-  const handleClickOpen = () => {
-    setOpen(true);
-  };
+  const [employeeId, setEmployeeId] = React.useState('');
+  const [name, setName] = React.useState('');
+  const [mail, setMail] = React.useState('');
+  const [code, setCode] = React.useState('');
+  const [duty, setDuty] = React.useState('');
 
-  const handleClose = () => {
-    setOpen(false);
-  };
+  const handleClickOpen = () => setOpen(true);
+  const handleClose = () => setOpen(false);
 
-  const handleRegister = () => {
-    const params = {
+  const handleRegister = async () => {
+    const params: EmployeeParams = {
       id: employeeId,
-      name: name,
-      mail: mail,
-      code: code,
-      duty: duty,
+      name,
+      mail,
+      code,
+      duty,
     };
-  
-    // 调用 addEmployee API
-    HttpManager.addEmployee(params)
-      .then(response => {
-        // 处理成功响应，可以根据需要进行页面跳转或其他操作
-        console.log('Employee added successfully:', response);
-      })
-      .catch(error => {
-        // 处理错误，例如显示错误消息
-        console.error('Error adding employee:', error);
-      });
-    // 关闭对话框
+
+    try {
+      const response = await HttpManager.addEmployee(params as any);
+      console.log('Employee added successfully:', response);
+    } catch (error) {
+      console.error('Error adding employee:', error);
+    }
+
     handleClose();
   };
-  
 
   return (
     <React.Fragment>
-        <Button name="regist" id="regist" variant="contained" sx={{ mt: 3, mb: 2 }} fullWidth　onClick={handleClickOpen}>
+      <Button name="regist" id="regist" variant="contained" sx={{ mt: 3, mb: 2 }} fullWidth onClick={handleClickOpen}>
         登録
-        </Button>
-        <Dialog
-        open={open}
-        onClose={handleClose}
-      >
+      </Button>
+      <Dialog open={open} onClose={handleClose}>
         <DialogTitle>社員情報</DialogTitle>
         <DialogContent>
           <TextField
@@ -67,10 +59,10 @@ export default function FormDialog() {
             margin="dense"
             id="id"
             name="id"
-            label="id"
+            label="ID"
             value={employeeId}
             onChange={(e) => setEmployeeId(e.target.value)}
-            type="int"
+            type="number"
             fullWidth
             variant="standard"
           />
@@ -83,7 +75,6 @@ export default function FormDialog() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             label="名前"
-            type="String"
             fullWidth
             variant="standard"
           />
@@ -96,7 +87,7 @@ export default function FormDialog() {
             value={mail}
             onChange={(e) => setMail(e.target.value)}
             label="メール"
-            type="mail"
+            type="email"
             fullWidth
             variant="standard"
           />
@@ -109,7 +100,6 @@ export default function FormDialog() {
             value={code}
             onChange={(e) => setCode(e.target.value)}
             label="社員コード"
-            type="string"
             fullWidth
             variant="standard"
           />
@@ -122,16 +112,15 @@ export default function FormDialog() {
             value={duty}
             onChange={(e) => setDuty(e.target.value)}
             label="役職"
-            type="string"
             fullWidth
             variant="standard"
           />
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClose}>Cancel</Button>
-          <Button type="submit" onClick={handleRegister}>Subscribe</Button>
+          <Button onClick={handleRegister}>Register</Button>
         </DialogActions>
-     </Dialog>
+      </Dialog>
     </React.Fragment>
   );
 }

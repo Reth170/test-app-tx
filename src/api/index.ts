@@ -1,4 +1,4 @@
-import {get, post, deletes, getBaseURL} from './request';
+import {get, post, deletes} from './request';
 
 
 
